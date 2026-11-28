@@ -16,6 +16,9 @@ A TN3270 terminal emulator (IBM 3278 models 2, 3 and 4) for ESP32 VGA boards, bu
  *   - FabGL library 1.0.9
  *   - Serial monitor at 115200 baud prints diagnostics (video size, WiFi scan, connection, terminal
  *     type and structured-field traffic)
+ *   - under Tools in the arduino IDE set Erase All Flash Before Upload to ENABLED
+ *   - under Tools set PSRAM to ENABLED
+ *   - under Tools set board type to  ESP32 Dev Module
  *
  * STARTUP
  *   - First run (no WiFi saved): opens WiFi settings so you can scan and pick your network.
