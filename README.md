@@ -6,7 +6,7 @@ A TN3270 terminal emulator (IBM 3278 models 2, 3 and 4) for ESP32 VGA boards, bu
  *
  * ---------------------------------------------------------------------------------------------
  * HARDWARE
- *   - TTGO VGA32 board, version 1.4 (ESP32 with 4 MB PSRAM), or a compatible FabGL VGA board
+ *   - TTGO VGA32 board, version 1.4 or 1.2 (ESP32 with 4 MB PSRAM), or a compatible FabGL VGA board
  *   - VGA monitor (4:3 works well), PS/2 keyboard in the keyboard port (port 0)
  *   - Optional: speaker or headphones on the board's 3.5 mm audio jack (used for the alarm bell)
  *
