@@ -2576,16 +2576,11 @@ static void startKeyClick() { startKeyClickPulse(false); }
 // Preview is allowed even if normal Key Click is switched OFF.
 static void previewKeyClick() { startKeyClickPulse(true); }
 
-// Display input fields one cell left, including their cursor, without
-// changing the actual 3270 field attribute or data buffer addresses.
-static int visualCursor(int a) {
-  int rowStart = a - a % COLS;
-  // A field continuing from the previous row has no spare attribute cell.
-  for (int p = a; p >= rowStart; --p) {
-    if (fab[p] & 0x80) return (!(fab[p] & 0x20) && p < a) ? a - 1 : a;
-  }
-  return a;
-}
+// The cursor is drawn at its real 3270 buffer address. (Upstream v2.0 drew
+// unprotected fields and their cursor one cell left, over the attribute byte;
+// a real 3270 shows the attribute byte as a blank cell and the field data
+// starting in the next cell, so no shift is applied here.)
+static int visualCursor(int a) { return a; }
 
 static void setCursor(int a) {
   touch(cur); touch(visualCursor(cur));
@@ -3120,30 +3115,10 @@ static void render() {
       bool inv = (hl == 0xF2) ^ flashOn;
       if (inv) { Color t = fg; fg = (bg == Color::Black && fg == Color::Black) ? Color::White : bg; bg = t; }
 
-      // Input data and cursor must use the same screen-cell mapping.
-      // Borrow the next data cell only within an unprotected field and row.
-      if (!(fattr & 0x20) && (fa || visualCursor(a) != a)) {
-        int next = a + 1;
-        if (c + 1 < COLS && !isFA(next)) {
-          uint8_t nc = xfg[next] ? xfg[next] : ffg;
-          uint8_t nh = xhl[next] ? xhl[next] : fhl;
-          fg = nc ? mapColor(nc) : defaultColor(fattr);
-          bg = Color::Black;
-          ch = (((fattr >> 2) & 3) == 3) ? ' ' : (chb[next] ? (char)E2A[chb[next]] : ' ');
-          ul = nh == 0xF4;
-          if ((nh == 0xF2) ^ flashOn) { Color t = fg; fg = bg; bg = t; }
-        } else if (c != 0 || fa) {
-          // Vacated cell is not part of the displayed input field.
-          ch = ' ';
-          ul = false;
-          bg = Color::Black;
-        }
-      }
       // Non-display fields must conceal highlighting as well as data.
-      // Attribute cells are blank unless replaced by visible input data.
-      bool borrowed = !(fattr & 0x20) && (fa || visualCursor(a) != a)
-                      && c + 1 < COLS && !isFA(a + 1);
-      if (((fattr >> 2) & 3) == 3 || (fa && !borrowed)) {
+      // Attribute cells are always blank and unhighlighted: the field starts in
+      // the next cell, so the field's underline/reverse must not touch this one.
+      if (((fattr >> 2) & 3) == 3 || fa) {
         ch = ' ';
         ul = false;
         bg = Color::Black;
