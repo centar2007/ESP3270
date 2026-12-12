@@ -328,7 +328,14 @@ static uint8_t E2A[256], A2E[256];
 enum { S_DATA, S_IAC, S_OPT, S_SB, S_SB_IAC };
 static uint8_t tstate = S_DATA, topt = 0;
 static uint8_t sbBuf[64]; static int sbLen = 0;
-static uint8_t rec[6144]; static int recLen = 0;
+// Receive buffer for one 3270 record (everything up to IAC EOR). A Model 4
+// (43x80 = 3440 cells) full-screen write with SBA/SF/SFE/SA orders around many
+// fields easily passes 6 KB (an SDSF auto-refresh paint does), so the buffer is
+// sized for the worst realistic case: 32 KB in PSRAM when the board has it,
+// otherwise 16 KB (or 8 KB) of internal RAM. It is allocated on the first
+// connection, after VGA and WiFi have taken their internal/DMA memory.
+static uint8_t* rec = nullptr; static int recCap = 0, recLen = 0;
+static bool recOverflow = false;           // bytes were dropped from the current record
 static bool locOn[3], remOn[3];            // BINARY, TTYPE, EOR
 static uint8_t outb[7000]; static int outLen = 0;
 static uint8_t curFg = 0, curHl = 0;       // current SA state while parsing a write
@@ -2887,7 +2894,35 @@ static void processCommand(const uint8_t* d, int n) {
   }
 }
 
-static void processRecord() { processCommand(rec, recLen); }
+static void allocRecBuf() {
+  if (rec) return;
+  // Prefer PSRAM so internal RAM stays free for WiFi; fall back to smaller
+  // internal blocks on boards without PSRAM.
+  static const struct { int size; uint32_t caps; const char* where; } tries[] = {
+    {32768, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT, "PSRAM"},
+    {16384, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT, "internal"},
+    {8192,  MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT, "internal"},
+  };
+  for (auto& t : tries) {
+    rec = (uint8_t*)heap_caps_malloc(t.size, t.caps);
+    if (rec) { recCap = t.size; Serial.printf("3270 RX buffer: %d bytes in %s RAM\n", t.size, t.where); return; }
+  }
+  Serial.println("3270 RX buffer: allocation FAILED");
+}
+
+// Append one data byte to the record. Overflow is no longer silent: the record
+// is flagged and reported when its EOR arrives.
+static inline void recPut(uint8_t b) {
+  if (recLen < recCap) rec[recLen++] = b;
+  else recOverflow = true;
+}
+
+static void processRecord() {
+  if (recOverflow)
+    Serial.printf("3270 RX WARNING: record larger than %d-byte buffer, tail dropped\n", recCap);
+  if (recLen > 0) processCommand(rec, recLen);
+  recOverflow = false;
+}
 
 // ---------------------------------------------------------------------------
 // Telnet input
@@ -2930,10 +2965,10 @@ static void telnetByte(uint8_t b) {
   switch (tstate) {
     case S_DATA:
       if (b == T_IAC) tstate = S_IAC;
-      else if (recLen < (int)sizeof rec) rec[recLen++] = b;
+      else recPut(b);
       break;
     case S_IAC:
-      if (b == T_IAC) { if (recLen < (int)sizeof rec) rec[recLen++] = 0xFF; tstate = S_DATA; }
+      if (b == T_IAC) { recPut(0xFF); tstate = S_DATA; }
       else if (b == T_EOR) { processRecord(); recLen = 0; tstate = S_DATA; }
       else if (b >= T_WILL && b <= T_DONT) { topt = b; tstate = S_OPT; }
       else if (b == T_SB) { sbLen = 0; tstate = S_SB; }
@@ -3215,7 +3250,8 @@ static void onConnected() {
   Serial.println("net: host connected");
   netConnAt = millis(); netRx = 0; netProbed = false;
   memset(locOn, 0, sizeof locOn); memset(remOn, 0, sizeof remOn);
-  tstate = S_DATA; recLen = 0;
+  allocRecBuf();
+  tstate = S_DATA; recLen = 0; recOverflow = false;
   clearBuffer(); cur = 0; kbLocked = true; insertMode = false;
   putText(0, 0, "TN3270 connected - waiting for host...");
   setStatus("ONLINE"); markAll();
