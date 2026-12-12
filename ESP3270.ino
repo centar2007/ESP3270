@@ -70,7 +70,7 @@
  *     indicator (X SYSTEM), error messages, an Alt+F12=Setup reminder, INS, connection state and the
  *     cursor row/column.
  *   - Video is standard 640x480 @ 60 Hz using an 8-colour VGA controller with a custom
- *     black/blue/green/cyan/red/magenta/yellow/white palette. Normal and bright variants
+ *     palette tinted to match the IBM 3483 (lighter blue, softer green/turquoise). Normal and bright variants
  *     share the same colour because the controller has only eight palette entries. The row height and font
  *     (16, 14, 9 or 8 pixel) are chosen automatically so that each screen size fills the picture.
  *   - 3270 colours and reverse video / underscore highlighting are shown; blinking is not.
@@ -4084,6 +4084,24 @@ void setup() {
   // Rebuild FabGL's RGB-to-palette lookup after changing the palette. Without
   // this, colours such as yellow can still be assigned using the old defaults.
   display.rebuildColorLookup();
+  // Now retint entries to the colours of an IBM 3483 colour terminal, whose pure
+  // blue in particular looks far too dark on a VGA monitor. The lookup is NOT
+  // rebuilt here on purpose: FabGL picks entries by HSV distance, and with these
+  // softer tints it could send e.g. Color::BrightBlue to the wrong entry. Keeping
+  // the lookup built from the pure colours above means every Color still lands on
+  // the same index; only the colour that index puts on the wire changes.
+  // The TTGO VGA32 DAC has 2 bits per channel (levels 0, 85, 170, 255), so each
+  // 3483 colour is rounded to the nearest of those levels:
+  //   3483 blue      126,105,255 -> 85,85,255   (lighter, slightly violet blue)
+  //   3483 green      40,192, 60 -> 0,170,85
+  //   3483 turquoise  55,227,255 -> 85,255,255
+  //   3483 red       219, 24, 24 -> 255,0,0     (unchanged)
+  //   3483 pink      231, 24,255 -> 255,0,255   (unchanged)
+  //   3483 yellow    255,210, 20 -> 255,255,0   (unchanged; nearest, 255,170,0, reads orange)
+  //   3483 white     255,231,255 -> 255,255,255 (unchanged)
+  display.setPaletteItem(1, RGB888(85,  85,  255)); // blue
+  display.setPaletteItem(2, RGB888(0,   170, 85));  // green
+  display.setPaletteItem(3, RGB888(85,  255, 255)); // turquoise
   canvas.setBrushColor(Color::Black);
   canvas.clear();
   {
