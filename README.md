@@ -1,6 +1,9 @@
 [ESP3270_v1.12_README.txt](https://github.com/user-attachments/files/36248649/ESP3270_v1.12_README.txt)
 ESP3270 by Centar  -  Version 1.12
 
+BIN directory for users that want precompiled bin files ESP3270.ino for everyone else.
+Doesn't use a SD card.
+
 A TN3270 terminal emulator (IBM 3278 models 2, 3 and 4) for ESP32 VGA boards, built on the FabGL
 library. It connects over WiFi to any TN3270 server (a Hercules console port, a TN3270 gateway, a
 3270 BBS or forum ...), shows the 3270 screen on a VGA monitor and takes input from a PS/2 keyboard.
