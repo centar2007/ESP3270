@@ -26,7 +26,7 @@
 | --- | --- |
 | ![Animated geometric screen saver](screenshots/11-mystify.png) | ![Animated fireworks screen saver](screenshots/12-fireworks.png) |
 
-ESP3270 by Centar â€” Version 3.10 / Build 183
+ESP3270 by Centar Version 3.10 / Build 183
 Complete firmware and documentation package
 ============================================
 
