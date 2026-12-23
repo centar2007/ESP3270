@@ -26,131 +26,98 @@
 | --- | --- |
 | ![Animated geometric screen saver](screenshots/11-mystify.png) | ![Animated fireworks screen saver](screenshots/12-fireworks.png) |
 
-ESP3270 by Centar
-Version 3.10, Build 183
-SCREEN SAVER GUIDE
-========================================================================
+ESP3270 by Centar â€” Version 3.10 / Build 183
+Complete firmware and documentation package
+============================================
 
-This supplement accompanies the Version 3.10 User Guide and Technical
-Manual for Build 183. The other terminal, connection, screen size,
-keyboard, audio and security instructions are in the current guides.
-TCP, TLS and SSH terminal status lines now show the same local date
-and time as the shared menu footer when space permits. Version 3.10
-also shows the cached WiFi RSSI reading in dBm on terminal status rows.
+A stand-alone Wi-Fi TN3270 TCP/TLS and SSH terminal for TTGO VGA32.
+Recommended: v1.4 with working 4 MB PSRAM, 640x480 VGA at 60Hz,
+PS/2 keyboard in port 0. Earlier v1.2 and v1.4 were tested; this
+full-resolution release is not validated on v1.2 without usable PSRAM.
 
-QUICK START
------------
-1. Press Alt+F12 to open the Connection Manager.
-2. Open Settings, then Screen saver. Unlock administrator settings
-   first if your current configuration requires it.
-3. Highlight Display style and use Left/Right to choose a style.
-4. Set the desired idle hours/minutes and turn Screen saver ON.
-5. Watch the live preview in the right-hand box. It updates as you
-   change styles, speed and colours, even with automatic activation OFF.
-6. Press Esc or choose Back to Settings to leave the setup page.
-7. When the real idle saver activates full-screen, press a key to wake.
-   If the separate screen saver password is enabled, enter it to unlock.
-   The wake key is not sent to the host.
+START HERE
+----------
+Documentation/Quick_Start.txt                 First-time setup
+Documentation/ESP3270_v3_10_User_Guide.docx    Everyday operation
+Documentation/ESP3270_v3_10_Technical_Manual.docx
+                                             Complete technical reference
+Documentation/ESP3270_v3_10_User_Guide.txt     Plain-text guide
+Documentation/ESP3270_v3_10_Technical_Manual.txt
+                                             Plain-text reference
+Documentation/Release_Notes.txt              Changes and host tests
+Screen_Saver_Guide.txt                       Ten styles and live preview
+Compile_ESP3270.cmd                          Windows compile-only launcher
+ESP3270_v3_10_Build183/                       Complete sketch (five files)
 
-During the screen saver, established TCP, TLS and SSH sessions continue
-to be serviced in the background. Local administrator authorization
-is not changed. The inset preview never activates password protection.
+VERSION 3.10 HIGHLIGHTS
+----------------------
+- Live dBm reading on all terminal status lines when space permits.
+- Full hostname/port priority; no Alt+F12 or SSH peer hint text.
+- Shared full-width WiFi meter and date/time footer on five local pages.
+- Manual and NTP clock modes with 16 time-zone presets and 12/24-hour
+  display, including Newfoundland.
+- Smooth moving time and date; 10 screen saver styles, moving geometry,
+  configurable appearance, live preview and optional independent lock.
+- Two slots for TCP/TLS/SSH subject to memory; profiles, auto-connect,
+  optional auto-login, local administration, non-secret CFG1 backups.
+- No firmware source changes in this documentation edition.
 
-DISPLAY STYLES
---------------
-Blank screen       Black display with no animation.
-Moving text        Bouncing 32-pixel-high native-raster lettering
-                   when the screen is wide enough. Edit Moving text
-                   to use up to 32 printable ASCII characters.
-Matrix rain        Descending animated streams of characters.
-Digital clock      Bouncing HH:MM:SS clock, at the existing 80-pixel
-                   cell height when space permits, with the local
-                   YYYY-MM-DD date centered below it. Both lines bounce
-                   together, including in the live preview. Respects
-                   Settings > Date & time (source, zone and format).
-Bouncing bubbles   Eight colored outline bubbles bounce around the screen.
-                   Each moving bubble has a small moving highlight.
-Starfield          Perspective star motion away from the centre.
-Mystify            Bouncing coloured polygons with four trailing
-                   outlines.
-Comet trails       Eight comets and coloured tails travel diagonally,
-                   wrapping beyond the display edges.
-Fireworks          Launching rockets and moving particle bursts erupt
-                   at changing, randomly selected screen locations.
-Random             Picks one of the eight non-blank animated styles
-                   and changes it after the selected rotation interval.
-                   Avoids immediate repeats under normal conditions.
-
-CLOCK WITHOUT NTP
------------------
-Open Settings > Date & time, choose the local time zone and select
-Set date & time manually. Enter YYYY-MM-DD HH:MM:SS (24-hour input,
-2020-2037). Delete clears the field; Enter applies; Esc cancels.
-Manual entry selects Manual and stops NTP. Choose Automatic (NTP)
-to resume synchronization. Clock mode and display settings are saved;
-set the time again after a power outage if NTP is unavailable.
-
-APPEARANCE SETTINGS
--------------------
-Animation speed:     Slow / Normal / Fast
-Saver colours:       Auto / Cyan / Green / White / Yellow / Blue /
-                     Magenta / Red
-Random rotation:     30 / 60 / 120 / 300 seconds
-
-Auto colours preserves the original cyan moving text and digital clock,
-green Matrix rain and multicolour geometric animations. A specific
-colour makes the saver monochrome. The speed setting changes animation
-pacing, not actual clock time. The live preview shows the chosen
-appearance settings in a 256x180-pixel area on the right. No separate brightness control
-is provided: the eight-colour VGA palette and terminal calibration stay
-unchanged.
-
-DEFAULTS AND SAVED SETTINGS
----------------------------
-Fresh configuration: saver OFF, timeout 10 minutes, Digital clock,
-Normal speed, Auto colours, random rotation 60 seconds.
-Earlier saved timeout, enabled state, moving text and passwords
-are retained on upgrade. Saved style IDs for the former analog clock,
-mainframe monitor and radar automatically select Bouncing bubbles,
-Comet trails and Fireworks respectively. Other style IDs are unchanged. The new appearance options are stored locally
-in flash. The existing CFG1 portable configuration backup layout stays
-the same, and includes the expanded style ID. Appearance options are
-local-only and are not included in that legacy portable backup. A CFG1
-backup containing a new style cannot be restored on an earlier firmware
-that does not support it. The earlier styles still use their original
-saved encoding.
-
-BUILD / MEMORY NOTES
+SECURITY AND UPGRADE
 --------------------
-Use the same ESP32 Arduino/FabGL/LibSSH-ESP32 setup as Build 171.
-No additional display library and no second framebuffer are required.
-Geometric effects use a small temporary scene allocation (approximately
-2.0 KiB), preferably in PSRAM, released when waking, leaving a
-geometric style or leaving the preview page. When insufficient safe memory is available, ESP3270
-falls back to the digital clock instead of taking the last internal RAM
-needed by an established session. A random rotation can encounter this
-fallback. The legacy moving text and clock retain their native raster
-font and changed-pixel rendering.
+TCP is unencrypted; TLS and SSH pin first-use identity (no independent
+first-use CA validation). Verify any expected identity change before
+forgetting a pin. Saved credentials are not firmware-encrypted.
+Keep erase-all-flash disabled when upgrading. Export a USB CFG1 backup
+before destructive maintenance; it excludes credentials, pins, slot
+history, clock source/zone/format and saver appearance. Clock must be
+set again after power loss in Manual mode. See the technical manual.
 
-The full-screen geometric compositor uses only moving shapes, with no
-stationary backdrop, dial, border, caption or telemetry readout. The
-preview box has a thin border only while the settings menu is visible.
-The moving text/digital clock retain native raster fonts and changed-
-pixel rendering. Matrix rain, Starfield and Mystify are retained.
-Animations reduce fixed-image exposure; they do not guarantee that
-every possible display is immune to burn-in.
-
-SUGGESTED HARDWARE CHECK
+NORMAL ARDUINO IDE BUILD
 ------------------------
-In the live preview, select Bouncing bubbles, Comet trails and Fireworks.
-Check motion, edge bounces and wrapping, and verify that options remain
-visible and the highlight can be moved without flashing the preview.
-Set a one-minute timeout and confirm the actual full-screen saver still
-activates with no stationary preview border or other menu graphics.
-Preview Random with 30-second rotation for several transitions. Test
-the shared signal meter and date/time line on Settings, Connections,
-System Information and Help while connected and
-disconnected. Confirm there is no flicker during RSSI/clock updates.
-Reboot to confirm appearance settings and password wake protection.
-Full board compilation and physical VGA testing are still required.
-========================================================================
+1. Extract the complete ZIP to a normal writable folder (e.g. Downloads).
+2. Open ESP3270_v3_10_Build183/ESP3270_v3_10_Build183.ino in Arduino IDE.
+   Keep all five sketch source files together. Do not just copy the .ino.
+3. Use the working board and library setup documented below.
+   ESP32 Dev Module; ESP32 core 2.0.17; Huge APP (3MB); PSRAM Enabled
+   on equipped boards; CPU 240 MHz; 4MB flash QIO.
+   FabGL 1.0.9 (stock 40000) and LibSSH-ESP32 5.10.0 baseline.
+4. Verify/compile first, then upload normally if successful.
+
+IF ARDUINO IDE CLOSES OR RESTARTS
+--------------------------------
+1. Close the Arduino IDE completely.
+2. Double-click Compile_ESP3270.cmd in the extracted package directory.
+   This uses the Arduino CLI already shipped with Arduino IDE when it
+   can find it, including the IDE's existing CLI configuration file.
+   It runs at single-job parallelism if the CLI version supports it.
+   It DOES NOT upload, erase flash, install libraries or edit settings.
+3. Wait for the window to show SUCCESS or an error/exit code.
+4. Send ESP3270_compile.log if it fails. The log is always written to
+   the package directory rather than an IDE output window.
+5. If successful, the compiled binary files are in the Compiled folder.
+   Compilation alone does not flash the board.
+
+If the launcher cannot find the CLI, open Command Prompt and find the
+arduino-cli.exe shipped with your Arduino IDE installation. The common
+system-wide location is:
+C:\Program Files\Arduino IDE\resources\app\lib\backend\resources\arduino-cli.exe
+The user-local installation may be under AppData\Local\Programs.
+The compile syntax is:
+arduino-cli compile --fqbn esp32:esp32:esp32:PSRAM=enabled,PartitionScheme=huge_app,CPUFreq=240,FlashMode=qio,FlashSize=4M --verbose "PATH_TO_EXTRACTED_SKETCH_FOLDER"
+
+The settings in the launcher match the preceding compiler log (ESP32
+Dev Module, PSRAM, Huge APP, 240 MHz, and QIO). No network connection is
+intentionally requested by the launcher. It uses existing installed
+platforms/libraries. If CLI cannot see your libraries, send the log.
+
+If even a known working Build 171 or a simple Blink sketch causes
+Arduino IDE to restart, the failure is not isolated to Build 183.
+Check Windows Reliability Monitor for the application crash entry and
+send its faulting application/module information together with the log.
+
+VALIDATION
+----------
+See Documentation/Release_Notes.txt for existing host test results.
+No firmware was changed or newly compiled for this documentation
+edition. Full ESP32 compilation and physical VGA checks remain required.
+
