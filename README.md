@@ -1,4 +1,4 @@
-## ESP3270 v3.10 â€” screenshots
+## ESP3270 v3.10 screenshots
 
 **Illustrative screen renderings (Build 183).** These 640Ã—480 PNG images were produced using the firmwareâ€™s bitmap fonts, VGA color palette, menu layouts, status-line formatters and screen saver geometry. The session contents, hostnames, network addresses and diagnostics are examples. These are not photographs or frame captures from a physical TTGO VGA32 board.
 
