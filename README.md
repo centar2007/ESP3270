@@ -1,3 +1,30 @@
+## ESP3270 v3.10 â€” screenshots
+
+**Illustrative screen renderings (Build 183).** These 640Ã—480 PNG images were produced using the firmwareâ€™s bitmap fonts, VGA color palette, menu layouts, status-line formatters and screen saver geometry. The session contents, hostnames, network addresses and diagnostics are examples. These are not photographs or frame captures from a physical TTGO VGA32 board.
+
+| Connection manager | Settings |
+| --- | --- |
+| ![Two live sessions and connection profiles](screenshots/01-connection-manager.png) | ![Network, display, clock, audio and security](screenshots/02-settings.png) |
+
+| Manual date & time | System information |
+| --- | --- |
+| ![Offline date and time configuration](screenshots/03-date-and-time.png) | ![Example memory, network and display diagnostics](screenshots/04-system-information.png) |
+
+| 3270 over TLS | 3270 over TCP |
+| --- | --- |
+| ![Example mainframe application over TLS](screenshots/05-3270-tls.png) | ![Example mainframe application over TCP](screenshots/06-3270-tcp.png) |
+
+| SSH terminal | Digital clock preview |
+| --- | --- |
+| ![Example ANSI-color shell session](screenshots/07-ssh-terminal.png) | ![Live screen saver preview panel](screenshots/08-screen-saver-preview.png) |
+
+| Bouncing bubbles preview | Moving digital clock |
+| --- | --- |
+| ![Animated saver preview panel](screenshots/09-moving-saver-preview.png) | ![Smooth moving clock with date](screenshots/10-digital-clock.png) |
+
+| Mystify | Fireworks |
+| --- | --- |
+| ![Animated geometric screen saver](screenshots/11-mystify.png) | ![Animated fireworks screen saver](screenshots/12-fireworks.png) |
 
 ESP3270 Technical & Reference Manual
 Version 3.10 / Build 183
